@@ -14,13 +14,12 @@ def run(counts,start,today,path):
  tiles={p for p,v in grid.items() if v}
  health={p:1+(min(2,int(log2(grid[p]))) if len(tiles)<20 else 0) for p in tiles}
  rects={p:(x,y,x+10.5,y+9.5) for p in tiles for x,y in [coords(*p)]}
- colors=[(18,30,54),(53,76,137),(74,102,188),(106,146,238),(119,202,255),(168,229,255)]
- base=Image.new('RGB',(w,h))
- base.putdata([(int(6+10*max(0,1-hypot((x-432)/610,(y-88)/150))),int(9+15*max(0,1-hypot((x-396)/610,(y-99)/175))),int(22+28*max(0,1-hypot((x-432)/630,(y-85)/170)))) for y in range(h) for x in range(w)])
- bd=ImageDraw.Draw(base);bd.rounded_rectangle((13,7,850,191),16,outline=(40,48,75));bd.line((23,182,842,182),fill=(43,62,104))
+ colors=[(22,27,34),(14,68,41),(0,109,50),(38,166,65),(57,211,83),(57,211,83)]
+ base=Image.new('RGB',(w,h),(13,17,23))
+ bd=ImageDraw.Draw(base);bd.line((23,182,842,182),fill=(34,55,43))
  # A fixed palette keeps moving frames small and prevents shimmering backgrounds.
  sample=base.copy(); sd=ImageDraw.Draw(sample)
- swatch=colors+[(137,223,255),(218,246,255),(238,255,255),(101,217,248)]
+ swatch=colors+[(123,227,144),(182,244,198),(226,255,228),(57,211,83),(48,98,57),(76,151,87)]
  for i,c in enumerate(swatch):sd.rectangle((i*46,125,i*46+45,170),fill=c)
  pal=sample.quantize(colors=128)
  def make_board():
@@ -106,16 +105,16 @@ def run(counts,start,today,path):
     im=board.copy();d=ImageDraw.Draw(im)
     trail.append((x,y));tail=trail[-9:]
     for j in range(len(tail)-1):
-        alpha=j/8; d.line(tail[j:j+2],fill=(37+int(48*alpha),70+int(83*alpha),110+int(121*alpha)),width=1+(j>=5))
+        alpha=j/8; d.line(tail[j:j+2],fill=(23+int(45*alpha),58+int(111*alpha),34+int(50*alpha)),width=1+(j>=5))
     for born,sx,sy,ux,uy in sparks:
         t=clock-born
         if 0<=t<.58:
             xx=sx+ux*t;yy=sy+uy*t+44*t*t;b=1-t/.58;r=1+1.5*b
-            d.ellipse((xx-r,yy-r,xx+r,yy+r),fill=(int(80+75*b),int(120+99*b),int(190+65*b)))
+            d.ellipse((xx-r,yy-r,xx+r,yy+r),fill=(int(37+80*b),int(103+118*b),int(55+84*b)))
     sparks=[s for s in sparks if clock-s[0]<.58]
-    d.rounded_rectangle((xpad-pw,pl_y,xpad+pw,pl_y+ph),2,fill=(101,217,248))
+    d.rounded_rectangle((xpad-pw,pl_y,xpad+pw,pl_y+ph),2,fill=(57,211,83))
     if y<h:
-        d.ellipse((x-5,y-5,x+5,y+5),fill=(70,132,195));d.ellipse((x-rad,y-rad,x+rad,y+rad),fill=(238,255,255))
+        d.ellipse((x-5,y-5,x+5,y+5),fill=(49,122,67));d.ellipse((x-rad,y-rad,x+rad,y+rad),fill=(226,255,228))
     if not frames: first=im.copy()
     frames.append(im.quantize(palette=pal,dither=Image.Dither.NONE))
     if finished:break
