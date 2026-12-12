@@ -1,0 +1,30 @@
+name: Refresh Breakout
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '37 3 * * *'
+  push:
+    branches: [main]
+    paths: ['refresh-breakout.py', 'sim.py']
+permissions:
+  contents: write
+concurrency: refresh-breakout
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install Pillow==11.3.0
+          .venv/bin/python refresh-breakout.py github
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: |
+          git add -- breakout.gif
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Refresh Breakout activity'
+          git push
