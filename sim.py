@@ -4,22 +4,21 @@ from random import Random
 from PIL import Image,ImageDraw
 from datetime import timedelta
 
-def run(counts,start,today,path):
+def run(levels,start,today,path,*,background,colors):
  w,h=864,200
  xl,xr,roof,bottom=22,842,18,177
  rad=3.0
  pl_y=170;ph=4;pw=22
  def coords(c,r):return 32+15.2*c,25+13.8*r
- grid={(n//7,n%7):counts.get(start+timedelta(days=n),0) for n in range((today-start).days+1)}
+ grid={(n//7,n%7):levels[start+timedelta(days=n)] for n in range((today-start).days+1) if start+timedelta(days=n) in levels}
  tiles={p for p,v in grid.items() if v}
  health={p:1+(min(2,int(log2(grid[p]))) if len(tiles)<20 else 0) for p in tiles}
  rects={p:(x,y,x+10.5,y+9.5) for p in tiles for x,y in [coords(*p)]}
- colors=[(22,27,34),(14,68,41),(0,109,50),(38,166,65),(57,211,83),(57,211,83)]
- base=Image.new('RGB',(w,h),(13,17,23))
+ base=Image.new('RGB',(w,h),background)
  bd=ImageDraw.Draw(base);bd.line((23,182,842,182),fill=(34,55,43))
  # A fixed palette keeps moving frames small and prevents shimmering backgrounds.
  sample=base.copy(); sd=ImageDraw.Draw(sample)
- swatch=colors+[(123,227,144),(182,244,198),(226,255,228),(57,211,83),(48,98,57),(76,151,87)]
+ swatch=list(colors)+[(123,227,144),(182,244,198),(226,255,228),(57,211,83),(48,98,57),(76,151,87)]
  for i,c in enumerate(swatch):sd.rectangle((i*46,125,i*46+45,170),fill=c)
  pal=sample.quantize(colors=128)
  def make_board():
@@ -27,8 +26,7 @@ def run(counts,start,today,path):
     for (c,r),n in grid.items():
         x,y=coords(c,r)
         if n and (c,r) not in tiles:continue
-        tier=0 if not n else min(len(colors)-1,1+int(log2(n)))
-        d.rounded_rectangle((x,y,x+10.5,y+9.5),1.6,fill=colors[tier])
+        d.rounded_rectangle((x,y,x+10.5,y+9.5),1.6,fill=colors[n])
     return im
  board=make_board()
  rng=Random(625)
@@ -125,4 +123,4 @@ def run(counts,start,today,path):
  tmp=path.with_suffix('.tmp')
  frames[0].save(tmp,format='GIF',save_all=True,append_images=frames[1:],duration=45,loop=0,optimize=False)
  tmp.replace(path)
- print(f'{sum(counts.values())} commits; {len(rects)} active days; {destroyed} bricks broken; {rebounds} paddle bounces, {clock:.1f} s game, {len(frames)} frames.')
+ print(f'{len(levels)} calendar dates; {len(rects)} active days; {destroyed} bricks broken; {rebounds} paddle bounces, {clock:.1f} s game, {len(frames)} frames.')
